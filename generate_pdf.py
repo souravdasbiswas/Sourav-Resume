@@ -15,75 +15,31 @@ from pathlib import Path
 
 def convert_markdown_to_html(text):
     """Convert markdown to HTML while preserving links and replacing emojis with symbols"""
-    
-    # Comprehensive emoji replacements - including variations with and without selectors
+    # Replace specific emojis with text/symbols that render well in PDFs
     emoji_replacements = {
-        # Email variations
         '📧': '[Email]',
-        
-        # Phone variations  
         '📞': '[Phone]',
-        
-        # Link variations
         '🔗': '[Link]',
-        
-        # Robot/AI variations (for AI & Machine Learning)
-        '🤖': '»',
-        
-        # Cloud variations (with and without variation selector)
-        '☁️': '»',  # Cloud with variation selector (U+2601 + U+FE0F)
-        '☁': '»',   # Cloud without variation selector (U+2601 only)
-        
-        # Briefcase variations (for Professional Development)
-        '💼': '»',
-        
-        # Additional common emojis that might appear
-        '⚡': '»',   # Lightning bolt
-        '🚀': '»',   # Rocket
-        '💻': '»',   # Laptop
-        '🔧': '»',   # Wrench/tools
-        '📊': '»',   # Bar chart
-        '🎯': '»',   # Target
-        '🌟': '»',   # Star
-        '✨': '»',   # Sparkles
+        '🤖': '»',  # For AI & Machine Learning
+        '☁️': '»',  # For Cloud & Platform
+        '💼': '»',  # For Professional Development
     }
     
-    # Apply emoji replacements with comprehensive matching
     for emoji, replacement in emoji_replacements.items():
         text = text.replace(emoji, replacement)
     
-    # Handle remaining emojis with a more comprehensive pattern
-    # This pattern covers most emoji ranges including:
-    # - Emoticons, symbols, pictographs
-    # - Transport and map symbols  
-    # - Enclosed characters
-    # - Various symbol ranges
-    emoji_pattern = re.compile(
-        "["
-        u"\U0001F600-\U0001F64F"  # emoticons
-        u"\U0001F300-\U0001F5FF"  # symbols & pictographs
-        u"\U0001F680-\U0001F6FF"  # transport & map
-        u"\U0001F1E0-\U0001F1FF"  # flags (iOS)
-        u"\U00002702-\U000027B0"  # dingbats
-        u"\U000024C2-\U0001F251"  # enclosed characters
-        u"\U0001F900-\U0001F9FF"  # supplemental symbols
-        u"\U0001FA70-\U0001FAFF"  # symbols and pictographs extended-A
-        u"\U00002600-\U000026FF"  # miscellaneous symbols (includes ☁)
-        u"\U0000FE00-\U0000FE0F"  # variation selectors
-        u"\U0001F170-\U0001F251"  # enclosed ideographic supplement
-        "]+", 
-        flags=re.UNICODE
-    )
-    
-    # Replace any remaining emojis with a generic symbol
-    def emoji_fallback(match):
-        """Fallback for unrecognized emojis"""
-        return '•'  # Use bullet point as generic symbol
-    
-    text = emoji_pattern.sub(emoji_fallback, text)
-    
-    # Clean up any extra whitespace after emoji removal
-    text = re.sub(r'\s+', ' ', text).strip()
+    # Remove any remaining emojis
+    emoji_pattern = re.compile("["
+        u"\U0001F600-\U0001F64F"
+        u"\U0001F300-\U0001F5FF"
+        u"\U0001F680-\U0001F6FF"
+        u"\U0001F1E0-\U0001F1FF"
+        u"\U00002702-\U000027B0"
+        u"\U000024C2-\U0001F251"
+        u"\U0001F900-\U0001F9FF"
+        u"\U0001FA70-\U0001FAFF"
+        "]+", flags=re.UNICODE)
+    text = emoji_pattern.sub('', text).strip()
     
     # Convert markdown links [text](url) to HTML links <a href="url">text</a>
     text = re.sub(r'\[([^\]]+)\]\(([^\)]+)\)', r'<a href="\2" color="blue"><u>\1</u></a>', text)
@@ -306,7 +262,7 @@ def generate_pdf(output_path='Sourav_Resume.pdf'):
             img = Image(str(img_path), width=0.9*inch, height=0.9*inch)
             
             # Create name and title paragraph with proper spacing
-            name_title = Paragraph('<b><font size=16>Sourav Das Biswas</font></b><br/><font size=11>Senior FastTrack Solution Architect</font>', style_dict['Title'])
+            name_title = Paragraph('<b><font size=16>Sourav Das Biswas</font></b><br/><font size=11>AI Focused, Senior FastTrack Solutions Architect</font>', style_dict['Title'])
             
             # Create contact info paragraph with proper spacing
             contact_info = Paragraph('<font size=9>[Email] <a href="mailto:sobiswas@microsoft.com" color="blue"><u>sobiswas@microsoft.com</u></a><br/>[Phone] +91-9830436633<br/>[Link] <a href="https://linkedin.com/in/souravdasbiswas" color="blue"><u>linkedin.com/in/souravdasbiswas</u></a></font>', style_dict['Body'])
@@ -364,11 +320,11 @@ def generate_pdf(output_path='Sourav_Resume.pdf'):
     # Build PDF
     try:
         doc.build(story)
-        print(f"✅ PDF created successfully: {output_path}")
-        print(f"✅ Hyperlinks are clickable in the PDF")
+        print(f"PDF created successfully: {output_path}")
+        print(f"Hyperlinks are clickable in the PDF")
         return True
     except Exception as e:
-        print(f"❌ Error creating PDF: {e}")
+        print(f"Error creating PDF: {e}")
         import traceback
         traceback.print_exc()
         return False
